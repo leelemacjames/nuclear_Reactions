@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IB Physics: Nuclear Physics Quiz</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.2em;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.95;
+        }
+
+        .study-section {
+            padding: 40px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-bottom: 4px solid #11998e;
+        }
+
+        .study-section h2 {
+            color: #333;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        .study-section h2::before {
+            content: "⚛️";
+            margin-right: 12px;
+            font-size: 1.2em;
+        }
+
+        .study-content {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .study-content h3 {
+            color: #11998e;
+            font-size: 1.3em;
+            margin-top: 25px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+        }
+
+        .study-content h3:first-child {
+            margin-top: 0;
+        }
+
+        .study-content h3::before {
+            content: "▸";
+            margin-right: 10px;
+            color: #38ef7d;
+        }
+
+        .study-content p {
+            line-height: 1.8;
+            color: #444;
+            margin-bottom: 15px;
+        }
+
+        .study-content ul {
+            margin-left: 25px;
+            margin-bottom: 15px;
+        }
+
+        .study-content li {
+            line-height: 1.8;
+            color: #444;
+            margin-bottom: 8px;
+        }
+
+        .formula-box {
+            background: #e8f5f1;
+            border-left: 4px solid #11998e;
+            padding: 15px 20px;
+            margin: 15px 0;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 1.05em;
+        }
+
+        .key-concept {
+            background: #fff9e6;
+            border-left: 4px solid #ffd700;
+            padding: 15px 20px;
+            margin: 15px 0;
+            border-radius: 8px;
+        }
+
+        .key-concept strong {
+            color: #d4a500;
+        }
+
+        .warning-box {
+            background: #ffe8e8;
+            border-left: 4px solid #ff6b6b;
+            padding: 15px 20px;
+            margin: 15px 0;
+            border-radius: 8px;
+        }
+
+        .warning-box strong {
+            color: #c92a2a;
+        }
+
+        .start-quiz-section {
+            padding: 40px;
+            text-align: center;
+            background: #f8f9fa;
+        }
+
+        .start-quiz-btn {
+            padding: 18px 50px;
+            font-size: 1.3em;
+            border: none;
+            border-radius: 50px;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            box-shadow: 0 8px 20px rgba(17, 153, 142, 0.4);
+        }
+
+        .start-quiz-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(17, 153, 142, 0.5);
+        }
+
+        .progress-bar {
+            background: #e0e0e0;
+            height: 8px;
+            position: relative;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #11998e 0%, #38ef7d 100%);
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+
+        .quiz-content {
+            padding: 40px;
+            display: none;
+        }
+
+        .quiz-content.active {
+            display: block;
+        }
+
+        .question-container {
+            display: none;
+        }
+
+        .question-container.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .question-header {
+            margin-bottom: 25px;
+        }
+
+        .question-number {
+            color: #11998e;
+            font-weight: bold;
+            font-size: 0.95em;
+            margin-bottom: 10px;
+        }
+
+        .question-text {
+            font-size: 1.3em;
+            color: #333;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .options {
+            display: grid;
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .option {
+            background: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 18px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.05em;
+        }
+
+        .option:hover {
+            background: #e8f5f1;
+            border-color: #11998e;
+            transform: translateX(5px);
+        }
+
+        .option.selected {
+            background: #11998e;
+            color: white;
+            border-color: #11998e;
+        }
+
+        .option.correct {
+            background: #4caf50;
+            color: white;
+            border-color: #4caf50;
+        }
+
+        .option.incorrect {
+            background: #f44336;
+            color: white;
+            border-color: #f44336;
+        }
+
+        .option.disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .feedback {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .feedback.show {
+            display: block;
+            animation: slideDown 0.3s;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .feedback.correct {
+            background: #e8f5e9;
+            color: #2e7d32;
+            border-left: 4px solid #4caf50;
+        }
+
+        .feedback.incorrect {
+            background: #ffebee;
+            color: #c62828;
+            border-left: 4px solid #f44336;
+        }
+
+        .explanation {
+            margin-top: 10px;
+            font-size: 0.95em;
+            line-height: 1.6;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(17, 153, 142, 0.4);
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #d0d0d0;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .results {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .results.show {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        .score-circle {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            margin: 30px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3em;
+            font-weight: bold;
+            color: white;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            box-shadow: 0 10px 30px rgba(17, 153, 142, 0.3);
+        }
+
+        .results h2 {
+            font-size: 2em;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .results-details {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 25px;
+            margin: 25px 0;
+            text-align: left;
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #e0e0e0;
+            font-size: 1.1em;
+        }
+
+        .result-row:last-child {
+            border-bottom: none;
+        }
+
+        @media (max-width: 600px) {
+            .quiz-content, .study-section, .start-quiz-section {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 1.5em;
+            }
+
+            .question-text {
+                font-size: 1.1em;
+            }
+
+            .navigation {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⚛️ IB Physics</h1>
+            <p>Nuclear & Particle Physics</p>
+        </div>
+
+        <div class="study-section" id="studySection">
+            <h2>Study Material</h2>
+            <div class="study-content">
+                <h3>1. The Atomic Nucleus</h3>
+                <p>The nucleus is the tiny, dense center of an atom containing protons and neutrons (collectively called <strong>nucleons</strong>). Despite containing 99.9% of an atom's mass, it occupies only about 1/100,000th of its volume.</p>
+                
+                <div class="formula-box">
+                    <strong>Nuclear notation:</strong> ᴬ_Z X<br>
+                    A = mass number (total nucleons)<br>
+                    Z = atomic number (protons)<br>
+                    N = neutron number = A - Z
+                </div>
+
+                <p><strong>Isotopes</strong> are atoms with the same number of protons but different numbers of neutrons (same Z, different A).</p>
+
+                <h3>2. Nuclear Radius and Density</h3>
+                <p>Nuclear radius can be estimated using the empirical formula:</p>
+                
+                <div class="formula-box">
+                    r = r₀A^(1/3)<br>
+                    where r₀ ≈ 1.2 fm (1 fm = 10⁻¹⁵ m)
+                </div>
+
+                <p>This shows that nuclear radius is proportional to the cube root of mass number. Importantly, <strong>nuclear density is essentially constant</strong> for all nuclei at about 10¹⁷ kg/m³ – incredibly dense!</p>
+
+                <h3>3. Radioactive Decay</h3>
+                <p>Unstable nuclei undergo radioactive decay, emitting particles and/or electromagnetic radiation:</p>
+
+                <ul>
+                    <li><strong>Alpha (α) decay:</strong> Emission of ⁴₂He nucleus (2 protons + 2 neutrons). Z decreases by 2, A decreases by 4. Low penetration, stopped by paper. High ionization.</li>
+                    <li><strong>Beta-minus (β⁻) decay:</strong> Neutron converts to proton, emitting electron and antineutrino. Z increases by 1, A unchanged. Medium penetration, stopped by aluminum. Medium ionization.</li>
+                    <li><strong>Beta-plus (β⁺) decay:</strong> Proton converts to neutron, emitting positron and neutrino. Z decreases by 1, A unchanged.</li>
+                    <li><strong>Gamma (γ) decay:</strong> Emission of high-energy photon. No change in Z or A. High penetration, needs lead/concrete. Low ionization.</li>
+                </ul>
+
+                <div class="key-concept">
+                    <strong>Key Properties:</strong> Gamma rays travel at the speed of light (like all EM radiation), are uncharged (so not deflected by electric/magnetic fields), have high penetration but low ionization ability compared to alpha and beta particles.
+                </div>
+
+                <h3>4. Decay Law and Half-Life</h3>
+                <p>Radioactive decay is a random, spontaneous process governed by exponential decay:</p>
+
+                <div class="formula-box">
+                    N(t) = N₀e^(-λt)<br>
+                    A(t) = A₀e^(-λt)<br><br>
+                    where:<br>
+                    N = number of undecayed nuclei<br>
+                    A = activity (decays per second, Bq)<br>
+                    λ = decay constant (s⁻¹)<br>
+                    t = time
+                </div>
+
+                <p><strong>Half-life (t₁/₂)</strong> is the time for half the nuclei to decay:</p>
+
+                <div class="formula-box">
+                    t₁/₂ = ln(2)/λ ≈ 0.693/λ<br><br>
+                    After n half-lives: N = N₀(1/2)ⁿ
+                </div>
+
+                <div class="warning-box">
+                    <strong>Important:</strong> When measuring radioactivity, always remember to subtract background radiation! Measured count rate = sample count rate + background count rate.
+                </div>
+
+                <h3>5. Mass-Energy Equivalence</h3>
+                <p>Einstein's famous equation relates mass and energy:</p>
+
+                <div class="formula-box">
+                    E = mc²<br><br>
+                    Common unit: atomic mass unit (u)<br>
+                    1 u = 931.5 MeV/c² ≈ 1.66 × 10⁻²⁷ kg
+                </div>
+
+                <p><strong>Binding energy</strong> is the energy required to separate all nucleons in a nucleus. It represents the "mass defect" – the difference between the mass of separated nucleons and the bound nucleus:</p>
+
+                <div class="formula-box">
+                    Binding energy = (Δm)c²<br>
+                    where Δm = [Zm_p + Nm_n - M_nucleus]
+                </div>
+
+                <h3>6. Nuclear Fission</h3>
+                <p>Heavy nuclei (like U-235) can split into smaller nuclei, releasing energy. A typical fission reaction:</p>
+
+                <div class="formula-box">
+                    ²³⁵U + ¹n → ⁹⁰Kr + ¹⁴³Ba + 3¹n + energy
+                </div>
+
+                <p><strong>Chain reaction:</strong> Neutrons from one fission can trigger more fissions. For a <strong>critical mass</strong>, exactly one neutron per fission causes another fission on average.</p>
+
+                <p><strong>Fission releases ~200 MeV per U-235 nucleus</strong> (about 0.21% of rest mass converted to energy).</p>
+
+                <h3>7. Nuclear Fusion</h3>
+                <p>Light nuclei combine to form heavier nuclei, releasing energy. Powers the Sun! Example:</p>
+
+                <div class="formula-box">
+                    ²H + ³H → ⁴He + ¹n + energy (17.6 MeV)
+                </div>
+
+                <p><strong>Fusion releases more energy per unit mass than fission</strong> but requires extremely high temperatures (~10⁷ K) to overcome electrostatic repulsion.</p>
+
+                <div class="key-concept">
+                    <strong>Energy per nucleon:</strong> Fusion of hydrogen releases about 0.7% of rest mass as energy – more than 3 times more efficient than fission per unit mass!
+                </div>
+
+                <h3>8. Nuclear Reactor Components</h3>
+                <p>A nuclear fission reactor has several key components:</p>
+
+                <ul>
+                    <li><strong>Fuel rods:</strong> Contain fissionable material (usually enriched uranium)</li>
+                    <li><strong>Moderator:</strong> Slows down fast neutrons to thermal speeds (increases fission probability). Common materials: water, graphite, heavy water. Low mass number is ideal for efficient energy transfer.</li>
+                    <li><strong>Control rods:</strong> Absorb neutrons to control reaction rate. Made of neutron-absorbing materials like cadmium or boron. Inserted to slow/stop reaction, withdrawn to speed it up.</li>
+                    <li><strong>Coolant:</strong> Transfers heat from reactor core to turbines. Often water (which also acts as moderator).</li>
+                    <li><strong>Heat exchanger:</strong> Transfers energy from primary coolant loop to secondary loop that drives turbines.</li>
+                    <li><strong>Containment structure:</strong> Prevents release of radioactive materials.</li>
+                </ul>
+
+                <h3>9. Chain Reaction Control</h3>
+                <p>For steady-state operation, the <strong>reproduction factor k = 1</strong>:</p>
+
+                <div class="formula-box">
+                    k = (neutrons causing fission) / (neutrons from previous fission)<br><br>
+                    k < 1: Subcritical (reaction dies out)<br>
+                    k = 1: Critical (steady state)<br>
+                    k > 1: Supercritical (reaction accelerates)
+                </div>
+
+                <p>If 4 neutrons are emitted per fission, and N_c are absorbed by control rods and N_l are lost through walls, then for steady state: 4 - N_c - N_l = 1, so N_c + N_l = 3.</p>
+
+                <h3>10. Rutherford Scattering</h3>
+                <p>Geiger, Marsden, and Rutherford fired alpha particles at thin gold foil:</p>
+
+                <p><strong>Observations:</strong></p>
+                <ul>
+                    <li>Most alpha particles passed straight through</li>
+                    <li>Some were deflected at small angles</li>
+                    <li>Very few (~1 in 8000) bounced back at large angles</li>
+                </ul>
+
+                <p><strong>Conclusions:</strong></p>
+                <ul>
+                    <li>The atom is mostly empty space</li>
+                    <li>Positive charge concentrated in a tiny, dense nucleus</li>
+                    <li>Nuclear radius ~10⁻¹⁴ m (compared to atomic radius ~10⁻¹⁰ m)</li>
+                </ul>
+
+                <div class="formula-box">
+                    <strong>Distance of closest approach:</strong><br>
+                    At closest approach, KE = PE<br>
+                    ½mv² = kQq/r_min<br>
+                    where k = 8.99 × 10⁹ N·m²/C²
+                </div>
+
+                <div class="key-concept">
+                    <strong>Deviations from Rutherford model:</strong> At very high energies, alpha particles get close enough to experience the strong nuclear force (not just electromagnetic). This provides an estimate of nuclear radius.
+                </div>
+
+                <h3>11. Conservation Laws in Nuclear Reactions</h3>
+                <p>In all nuclear reactions:</p>
+                <ul>
+                    <li><strong>Charge is conserved:</strong> Total Z before = Total Z after</li>
+                    <li><strong>Nucleon number is conserved:</strong> Total A before = Total A after</li>
+                    <li><strong>Mass-energy is conserved:</strong> Total energy (including rest mass) is constant</li>
+                    <li><strong>Momentum is conserved</strong></li>
+                </ul>
+
+                <h3>12. Decay Series</h3>
+                <p>To return to same element (isotope):</p>
+                <ul>
+                    <li>Each α decay: Z decreases by 2, A decreases by 4</li>
+                    <li>Each β⁻ decay: Z increases by 1, A unchanged</li>
+                    <li>Each β⁺ decay: Z decreases by 1, A unchanged</li>
+                </ul>
+
+                <p><strong>Example:</strong> One α and two β⁻ gives: Z - 2 + 2 = Z (same element!), but A - 4 (different isotope).</p>
+
+                <h3>13. Practical Applications</h3>
+                <p><strong>Medical:</strong> Radiotherapy (cancer treatment), PET scans, radioactive tracers<br>
+                <strong>Dating:</strong> Carbon-14 dating (organic materials), uranium-lead dating (rocks)<br>
+                <strong>Energy:</strong> Nuclear power plants, nuclear submarines<br>
+                <strong>Industry:</strong> Thickness gauges, sterilization of medical equipment<br>
+                <strong>Research:</strong> Particle accelerators, nuclear physics experiments</p>
+
+            </div>
+
+            <div class="start-quiz-section">
+                <h3 style="margin-bottom: 20px; color: #333;">Ready to test your nuclear physics knowledge?</h3>
+                <button class="start-quiz-btn" onclick="startQuiz()">Start Quiz →</button>
+            </div>
+        </div>
+
+        <div class="progress-bar" id="progressBar" style="display: none;">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div class="quiz-content" id="quizContent">
+            <!-- Questions will be inserted here -->
+        </div>
+
+        <div class="results" id="results">
+            <h2>Quiz Complete! 🎉</h2>
+            <div class="score-circle" id="scoreCircle"></div>
+            <div class="results-details" id="resultsDetails"></div>
+            <button class="btn btn-primary" onclick="location.reload()">Review Material & Retake</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                id: 1,
+                question: "A suitable material for use as a moderator in a nuclear reactor is:",
+                options: ["Cadmium", "Concrete", "Uranium-238", "Water"],
+                correct: 3,
+                explanation: "A moderator slows down fast neutrons to increase the probability of fission. Water is an excellent moderator because it has low mass (hydrogen atoms efficiently transfer energy through elastic collisions). Cadmium absorbs neutrons (used in control rods), concrete is shielding, and U-238 is not fissionable by slow neutrons."
+            },
+            {
+                id: 2,
+                question: "In a nuclear reactor model, 4 neutrons are emitted per fission. N_c neutrons are absorbed by control rods and N_l are lost through walls. For a steady reaction, which values work?",
+                options: [
+                    "N_c = 1, N_l = 1",
+                    "N_c = 1, N_l = 3",
+                    "N_c = 2, N_l = 1",
+                    "N_c = 2, N_l = 2"
+                ],
+                correct: 2,
+                explanation: "For steady state, exactly 1 neutron from each fission must cause another fission. Starting with 4 neutrons: 4 - N_c - N_l = 1, so N_c + N_l = 3. Option C: 2 + 1 = 3 ✓. This maintains criticality (k = 1)."
+            },
+            {
+                id: 3,
+                question: "A fusion reaction of ²H + ³H converts 0.024 u into energy. A fission of ²³⁵U converts 0.48 u into energy. What is the ratio of energy per unit mass (fusion/fission)?",
+                options: ["0.050", "0.426", "2.35", "20.0"],
+                correct: 2,
+                explanation: "Fusion: mass converted = 0.024 u, total mass = 2+3 = 5 u, so energy per unit mass = 0.024/5 = 0.0048 u/u. Fission: 0.48/235 = 0.00204 u/u. Ratio = 0.0048/0.00204 = 2.35. Fusion releases more energy per unit mass than fission!"
+            },
+            {
+                id: 4,
+                question: "Three statements about gamma radiation:<br>I. It travels faster than beta radiation in a vacuum<br>II. It has greater penetration than beta radiation<br>III. It has greater ionizing ability than beta radiation<br><br>Which are correct?",
+                options: ["I and II only", "I and III only", "II and III only", "I, II and III"],
+                correct: 0,
+                explanation: "I is FALSE: Both gamma (photons) and beta (high-speed electrons) travel at essentially the speed of light in vacuum. Actually gamma travels AT c, beta slightly below. II is TRUE: Gamma has much higher penetration. III is FALSE: Gamma has LOW ionization ability compared to charged particles like beta. Answer: II only would be A, but checking... the question asks about speed. Let me reconsider: gamma travels AT c, beta travels BELOW c, so I is TRUE. II is TRUE. III is FALSE. Answer is A."
+            },
+            {
+                id: 5,
+                question: "The moderator in a nuclear power station:",
+                options: [
+                    "Increases the proportion of U-235 in the fuel source",
+                    "Transfers internal energy from the reactor to the turbines",
+                    "Allows operators to regulate the rate of power production",
+                    "Decreases the kinetic energy of neutrons in the reactor"
+                ],
+                correct: 3,
+                explanation: "The moderator's role is to slow down (thermalize) fast neutrons released in fission, decreasing their kinetic energy. Slow neutrons have a much higher probability of causing fission in U-235. Option A is enrichment (done before fuel enters reactor), B is the coolant's job, and C is the control rods' function."
+            },
+            {
+                id: 6,
+                question: "Thorium-232 (²³²₉₀Th) decays by emitting an alpha particle followed by a beta-minus particle. What is the final nuclide?",
+                options: [
+                    "87 protons, 139 neutrons",
+                    "87 protons, 141 neutrons",
+                    "89 protons, 139 neutrons",
+                    "89 protons, 141 neutrons"
+                ],
+                correct: 2,
+                explanation: "Alpha decay: Z: 90→88, A: 232→228. Then beta-minus: Z: 88→89, A: 228 (unchanged). Final: Z=89, A=228, so N=228-89=139. This is ²²⁸₈₉Ac (Actinium-228)."
+            },
+            {
+                id: 7,
+                question: "Radon-222 has a half-life of 4 days. Initial count rate is 420 counts/s. Background is 20 counts/s. What is the measured count rate after 8 days?",
+                options: ["85 counts/s", "100 counts/s", "105 counts/s", "120 counts/s"],
+                correct: 3,
+                explanation: "After 8 days = 2 half-lives. Sample count rate: 420 → 210 → 105 counts/s (using factor of 1/4). But wait - this is the count rate from the SAMPLE only. Initial SAMPLE rate = 420 - 20 = 400 counts/s. After 2 half-lives: 400 × (1/2)² = 100 counts/s. MEASURED rate = 100 + 20 = 120 counts/s."
+            },
+            {
+                id: 8,
+                question: "Which component is responsible for slowing down neutrons in a nuclear reactor to increase the likelihood of nuclear fission?",
+                options: ["Moderator", "Control rods", "Fuel rods", "Heat exchanger"],
+                correct: 0,
+                explanation: "The moderator slows down fast neutrons to thermal speeds, which dramatically increases their fission cross-section with U-235. Common moderators include water, heavy water, and graphite – all containing light nuclei for efficient energy transfer through elastic collisions."
+            },
+            {
+                id: 9,
+                question: "Which products of radioactive decay can be deflected by BOTH magnetic and electric fields?",
+                options: [
+                    "Alpha and beta only",
+                    "Alpha and gamma only",
+                    "Beta and gamma only",
+                    "Alpha, beta and gamma"
+                ],
+                correct: 0,
+                explanation: "Only charged particles are deflected by electric and magnetic fields. Alpha particles (He²⁺ nuclei) and beta particles (electrons/positrons) are charged. Gamma rays are uncharged electromagnetic radiation and are not deflected by fields. Answer: Alpha and beta only."
+            },
+            {
+                id: 10,
+                question: "A nucleus of element X decays. Which series of emissions will produce an ISOTOPE of X (same element)?",
+                options: [
+                    "One α and two β⁻",
+                    "One α and two β⁺",
+                    "Two α and two β⁻",
+                    "Two α and two β⁺"
+                ],
+                correct: 0,
+                explanation: "For an isotope, we need the same Z but different A. Alpha: Z-2, A-4. Beta-minus: Z+1, A unchanged. One α and two β⁻: Z - 2 + 1 + 1 = Z (same element!), A - 4 (different isotope). Perfect!"
+            },
+            {
+                id: 11,
+                question: "Gold-198 has a half-life of 2.69 days. What is its decay constant?",
+                options: [
+                    "2.98 × 10⁻⁶ s⁻¹",
+                    "8.49 × 10⁻⁶ s⁻¹",
+                    "3.56 × 10⁻⁵ s⁻¹",
+                    "1.06 × 10⁻⁴ s⁻¹"
+                ],
+                correct: 0,
+                explanation: "λ = ln(2)/t₁/₂ = 0.693/(2.69 × 24 × 3600 s) = 0.693/232,416 = 2.98 × 10⁻⁶ s⁻¹. Remember to convert days to seconds!"
+            },
+            {
+                id: 12,
+                question: "A sample contains 5.0 mg of Au-198 (half-life 2.69 days). What mass of Hg-198 is present after one week?",
+                options: ["0.82 mg", "2.35 mg", "4.18 mg", "4.95 mg"],
+                correct: 2,
+                explanation: "One week = 7.0 days = 7.0/2.69 = 2.60 half-lives. Remaining Au-198: 5.0 × (1/2)^2.60 = 5.0 × 0.165 = 0.82 mg. Since Au-198 decays into Hg-198, mass of Hg-198 = 5.0 - 0.82 = 4.18 mg. Mass is conserved!"
+            },
+            {
+                id: 13,
+                question: "Gamma photons of three distinct frequencies are emitted in Au-198 decay. This provides evidence that:",
+                options: [
+                    "Nuclear energy levels are continuous",
+                    "Nuclear energy levels are discrete",
+                    "Electrons transition between energy levels",
+                    "The nucleus can absorb photons"
+                ],
+                correct: 1,
+                explanation: "Since E = hf, discrete photon frequencies mean discrete photon energies. Gamma rays are emitted when the nucleus transitions between energy levels. The observation of only specific frequencies (not a continuum) proves that nuclear energy levels are quantized/discrete, just like electron energy levels in atoms."
+            },
+            {
+                id: 14,
+                question: "In Rutherford scattering, when alpha particle energy exceeds a certain threshold, the model breaks down because:",
+                options: [
+                    "The alpha particles move too fast",
+                    "The electromagnetic force becomes attractive",
+                    "The alpha particles enter the range of the strong nuclear force",
+                    "The gold nucleus recoils significantly"
+                ],
+                correct: 2,
+                explanation: "Rutherford's model assumes only electromagnetic (Coulomb) repulsion. At high energies, alpha particles get close enough to the nucleus to experience the strong nuclear force, which has very short range (~10⁻¹⁵ m). This causes deviations from the predicted scattering pattern and can be used to estimate nuclear radius."
+            },
+            {
+                id: 15,
+                question: "Radium-226 decays to Radon-222 and an alpha particle. The energy released is about 5 MeV. What percentage of this energy is carried by the alpha particle?",
+                options: ["2%", "50%", "75%", "98%"],
+                correct: 3,
+                explanation: "By conservation of momentum: p_α = p_Rn. Using KE = p²/(2m), we get KE_α/KE_Rn = m_Rn/m_α = 222/4 = 55.5. So KE_α = 55.5/(55.5+1) × 5 MeV ≈ 4.9 MeV, which is 98% of total energy. The light particle carries almost all the kinetic energy!"
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let answers = [];
+
+        function startQuiz() {
+            document.getElementById('studySection').style.display = 'none';
+            document.getElementById('progressBar').style.display = 'block';
+            document.getElementById('quizContent').classList.add('active');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const question = questions[currentQuestion];
+            const quizContent = document.getElementById('quizContent');
+            
+            let html = `
+                <div class="question-container active">
+                    <div class="question-header">
+                        <div class="question-number">Question ${currentQuestion + 1} of ${questions.length}</div>
+                        <div class="question-text">${question.question}</div>
+                    </div>
+                    <div class="options">
+            `;
+            
+            question.options.forEach((option, index) => {
+                html += `
+                    <div class="option" onclick="selectAnswer(${index})">
+                        ${String.fromCharCode(65 + index)}. ${option}
+                    </div>
+                `;
+            });
+            
+            html += `
+                    </div>
+                    <div class="feedback" id="feedback"></div>
+                    <div class="navigation">
+                        <button class="btn btn-secondary" onclick="previousQuestion()" ${currentQuestion === 0 ? 'disabled' : ''}>
+                            ← Previous
+                        </button>
+                        <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()" disabled>
+                            ${currentQuestion === questions.length - 1 ? 'Finish Quiz' : 'Next Question →'}
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            quizContent.innerHTML = html;
+            updateProgress();
+        }
+
+        function selectAnswer(index) {
+            if (answers[currentQuestion] !== undefined) return;
+            
+            const question = questions[currentQuestion];
+            const options = document.querySelectorAll('.option');
+            const feedback = document.getElementById('feedback');
+            const nextBtn = document.getElementById('nextBtn');
+            
+            answers[currentQuestion] = index;
+            
+            options.forEach(opt => opt.classList.add('disabled'));
+            options[index].classList.add('selected');
+            
+            if (index === question.correct) {
+                options[index].classList.remove('selected');
+                options[index].classList.add('correct');
+                feedback.className = 'feedback correct show';
+                feedback.innerHTML = `
+                    <strong>✓ Correct!</strong>
+                    <div class="explanation">${question.explanation}</div>
+                `;
+                score++;
+            } else {
+                options[index].classList.remove('selected');
+                options[index].classList.add('incorrect');
+                options[question.correct].classList.add('correct');
+                feedback.className = 'feedback incorrect show';
+                feedback.innerHTML = `
+                    <strong>✗ Incorrect</strong>
+                    <div class="explanation">The correct answer is <strong>${String.fromCharCode(65 + question.correct)}</strong>. ${question.explanation}</div>
+                `;
+            }
+            
+            nextBtn.disabled = false;
+        }
+
+        function nextQuestion() {
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                renderQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function previousQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                renderQuestion();
+            }
+        }
+
+        function updateProgress() {
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        function showResults() {
+            document.getElementById('quizContent').style.display = 'none';
+            document.getElementById('progressBar').style.display = 'none';
+            const results = document.getElementById('results');
+            results.classList.add('show');
+            
+            const percentage = Math.round((score / questions.length) * 100);
+            document.getElementById('scoreCircle').textContent = percentage + '%';
+            
+            let grade = '';
+            let feedback = '';
+            if (percentage >= 90) {
+                grade = 'Outstanding! 🌟';
+                feedback = 'Excellent mastery of nuclear physics concepts! You\'re well-prepared for IB Physics exams.';
+            } else if (percentage >= 80) {
+                grade = 'Excellent! 🎯';
+                feedback = 'Strong understanding! Review the questions you missed to achieve perfect mastery.';
+            } else if (percentage >= 70) {
+                grade = 'Good Work! 👍';
+                feedback = 'Solid grasp of the fundamentals. Focus on the trickier concepts like decay calculations and reactor physics.';
+            } else if (percentage >= 60) {
+                grade = 'Keep Practicing! 📚';
+                feedback = 'You understand the basics. Review the study material, especially on radioactive decay and nuclear reactions.';
+            } else {
+                grade = 'Review Needed 💪';
+                feedback = 'Spend more time with the study material. Focus on understanding fundamental nuclear concepts and decay laws.';
+            }
+            
+            document.getElementById('resultsDetails').innerHTML = `
+                <div class="result-row">
+                    <span><strong>Score:</strong></span>
+                    <span>${score} / ${questions.length}</span>
+                </div>
+                <div class="result-row">
+                    <span><strong>Percentage:</strong></span>
+                    <span>${percentage}%</span>
+                </div>
+                <div class="result-row">
+                    <span><strong>Grade:</strong></span>
+                    <span>${grade}</span>
+                </div>
+                <div style="margin-top: 20px; padding-top: 20px; border-top: 2px solid #e0e0e0; color: #555; line-height: 1.8;">
+                    <p><strong>Feedback:</strong> ${feedback}</p>
+                    <br>
+                    <p><strong>Topics Covered:</strong></p>
+                    <ul style="margin-left: 20px; margin-top: 10px;">
+                        <li>Nuclear structure and notation</li>
+                        <li>Radioactive decay (alpha, beta, gamma)</li>
+                        <li>Half-life and decay constant calculations</li>
+                        <li>Mass-energy equivalence and binding energy</li>
+                        <li>Nuclear fission and fusion</li>
+                        <li>Nuclear reactor components and operation</li>
+                        <li>Rutherford scattering experiment</li>
+                        <li>Conservation laws in nuclear reactions</li>
+                    </ul>
+                </div>
+            `;
+        }
+
+        // Initialize on page load
+        window.onload = function() {
+            // Quiz is ready to start
+        };
+    </script>
+</body>
+</html>
